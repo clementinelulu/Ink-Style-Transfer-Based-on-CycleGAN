@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>实时水墨风格转换 - 专属姓名章</title>
+    <style>
+        /* 全局样式 - 强化中国风基础 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft Yahei", "SimHei", "STKaiti", sans-serif;
+        }
+
+        body {
+            background-color: #f5f2e9; /* 宣纸底色 */
+            background-image:
+                url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM12 60c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23b8a88f' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E"),
+                linear-gradient(rgba(245, 242, 233, 0.95), rgba(245, 242, 233, 0.95));
+            background-blend-mode: overlay;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* 引入稳定的在线小篆字体 - 无需本地下载 */
+        @font-face {
+            font-family: 'XiaoZhuan';
+            src: url('static/font/方正小篆体.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* 音乐控制按钮 - 强化中国风 */
+        .music-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #8B4513, #5c4033); /* 褐色渐变 */
+            color: #ffffff; /* 白色字体 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(92, 64, 51, 0.3);
+            border: 2px solid #d9c8b8;
+            z-index: 999;
+            transition: all 0.3s ease;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0z' fill='none'/%3E%3Cpath d='M2 2l1 1m0 0l1 1m-1-1l-1 1m1 0l1-1m-1 1l-1-1m8 8l1-1m0 0l1-1m-1 1l-1-1m1 0l1 1m-1-1l-1 1' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+        }
+        .music-control:hover {
+            transform: scale(1.05) rotate(5deg);
+            box-shadow: 0 6px 16px rgba(92, 64, 51, 0.4);
+            border-color: #e6d7c8;
+        }
+        .music-icon {
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        h1, h2, h3 {
+            color: #5c4033; /* 墨色 */
+            font-weight: normal;
+            font-family: "STZhongsong", "STKaiti", "SimHei", sans-serif;
+        }
+
+        /* 标题样式优化 - 更具书法感 */
+        .main-title {
+            text-align: center;
+            margin: 40px 0 20px;
+            font-size: 42px;
+            letter-spacing: 12px;
+            position: relative;
+            font-weight: 300;
+            text-shadow: 1px 1px 2px rgba(92, 64, 51, 0.1);
+            font-family: "STZhongsong", "STKaiti", serif;
+        }
+        .main-title::after {
+            content: "";
+            display: block;
+            width: 200px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #5c4033, transparent);
+            margin: 15px auto;
+        }
+        .main-title::before {
+            content: "";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 1px;
+            background: #5c4033;
+        }
+
+        /* 轮播图样式优化 */
+        .carousel-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto 40px;
+            border: 10px solid #fff;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+            border-radius: 8px;
+            overflow: hidden;
+            background-color: #fff;
+        }
+        .carousel {
+            display: flex;
+            transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .carousel-item {
+            min-width: 100%;
+            height: 450px;
+            position: relative;
+        }
+        .carousel-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: sepia(15%) contrast(105%) brightness(95%);
+            transition: all 0.5s ease;
+        }
+        .carousel-item:hover img {
+            filter: sepia(10%) contrast(110%) brightness(100%);
+        }
+        .carousel-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.6));
+            color: #f5f2e9;
+            padding: 30px 20px;
+            font-size: 20px;
+            text-align: center;
+            letter-spacing: 2px;
+            backdrop-filter: blur(2px);
+            font-family: "STKaiti", serif;
+        }
+
+        /* 轮播控制按钮 - 中国风优化（褐色底+白色字） */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(145deg, #8B4513, #5c4033); /* 褐色渐变 */
+            color: #ffffff !important; /* 强制白色字体 */
+            border: none;
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            font-size: 26px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            backdrop-filter: blur(2px);
+            border: 1px solid rgba(255,255,255,0.3);
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0z' fill='none'/%3E%3Cpath d='M2 2l1 1m0 0l1 1m-1-1l-1 1m1 0l1-1m-1 1l-1-1m8 8l1-1m0 0l1-1m-1 1l-1-1m1 0l1 1m-1-1l-1 1' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+        }
+        .carousel-btn:hover {
+            background: linear-gradient(145deg, #A0522D, #6b4b39);
+            transform: translateY(-50%) scale(1.08) rotate(3deg);
+            border-color: rgba(255,255,255,0.5);
+        }
+        .prev-btn {
+            left: 20px;
+        }
+        .next-btn {
+            right: 20px;
+        }
+
+        /* 轮播指示器优化 */
+        .carousel-indicators {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 10;
+        }
+        .indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(92, 64, 51, 0.3);
+        }
+        .indicator.active {
+            background: #f5f2e9;
+            transform: scale(1.3);
+            box-shadow: 0 0 8px rgba(245, 242, 233, 0.8);
+        }
+
+        /* 图片转换区域 - 调整位置，先显示双框 */
+        .upload-section {
+            text-align: center;
+            margin: 0 auto 30px;
+            max-width: 800px;
+            padding: 0 20px;
+        }
+
+        /* 核心：始终横向排列 - 优先显示 */
+        .container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            margin: 0 auto 60px;
+            max-width: 900px;
+            width: 100%;
+            padding: 0 20px;
+            flex-wrap: nowrap;
+        }
+        .image-box {
+            text-align: center;
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        .image-box h3 {
+            font-size: 20px;
+            margin-bottom: 15px;
+            letter-spacing: 3px;
+            position: relative;
+            padding-bottom: 8px;
+            font-family: "STKaiti", serif;
+        }
+        .image-box h3::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 1px;
+            background: #5c4033;
+        }
+
+        /* 统一图片显示尺寸优化 - 修复偏移问题 */
+        .image-frame {
+            width: 100%;
+            height: 400px;
+            max-width: 400px;
+            border: 3px solid #b8a88f;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            background: linear-gradient(145deg, #ffffff, #f8f5f0);
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative; /* 关键：父容器相对定位 */
+            overflow: hidden;
+            margin: 0 auto;
+            transition: all 0.3s ease;
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0z' fill='none'/%3E%3Cpath d='M2 2h16v16H2z' stroke='%23b8a88f' stroke-width='0.5' stroke-opacity='0.1' fill='none'/%3E%3C/svg%3E");
+        }
+        .image-frame:hover {
+            box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+            border-color: #8a7360;
+        }
+
+        /* 占位提示文字优化 */
+        .image-placeholder {
+            color: #8a7360;
+            font-size: 16px;
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(245, 242, 233, 0.3);
+            line-height: 1.8;
+            font-family: "STKaiti", serif;
+        }
+
+        /* 确保图片填满容器 - 修复偏移 */
+        .image-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: all 0.3s ease;
+            position: absolute; /* 关键：图片绝对定位 */
+            top: 0;
+            left: 0;
+        }
+        .image-frame:hover img {
+            transform: scale(1.02);
+        }
+
+        /* 姓名章功能区 - 调整到双框下方 */
+        .seal-section {
+            text-align: center;
+            margin: 0 auto 40px;
+            max-width: 800px;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.6);
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e6d7c8;
+            background-image: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h20v20H0z' fill='none'/%3E%3Cpath d='M2 2h16v16H2z' stroke='%23b8a88f' stroke-width='0.5' stroke-opacity='0.1' fill='none'/%3E%3C/svg%3E");
+        }
+        .seal-title {
+            font-size: 22px;
+            color: #5c4033;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+            font-family: "STZhongsong", "STKaiti", serif;
+            position: relative;
+            padding-bottom: 10px;
+        }
+        .seal-title::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 1px;
+            background: #cc2222;
+        }
+        .seal-input-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        #sealName {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #b8a88f;
+            border-radius: 8px;
+            width: 250px;
+            background-color: rgba(255, 255, 255, 0.8);
+            color: #5c4033;
+            letter-spacing: 2px;
+            text-align: center;
+            font-family: "STKaiti", "SimHei", sans-serif;
+            transition: all 0.3s ease;
+        }
+        #sealName:focus {
+            outline: none;
+            border-color: #cc2222;
+            box-shadow: 0 0 8px rgba(204, 34, 34, 0.2);
+        }
+        /* 印章预览 - 强化篆刻风格（小篆字体） */
+        .seal-preview {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #cc2222;
+            border-radius: 8px;
+            background-color: #cc2222;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 50px;
+            font-weight: normal;
+            letter-spacing: 2px;
+            margin: 0 auto 20px;
+            box-shadow: 0 4px 8px rgba(204, 34, 34, 0.3);
+            font-family: 'XiaoZhuan', serif; /* 小篆字体 */
+            transform: rotate(-3deg);
+            position: relative;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0z' fill='none'/%3E%3Cpath d='M1 1l8 8m0-8l-8 8' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+        }
+        .seal-preview::before {
+            content: "";
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+        .seal-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* 印章元素样式 - 修复偏移问题（绝对定位+z-index） */
+        .seal-element {
+            position: absolute; /* 绝对定位，不影响图片布局 */
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #cc2222;
+            border-radius: 6px;
+            background-color: rgba(204, 34, 34, 0.95);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: normal;
+            letter-spacing: 2px;
+            font-family: 'XiaoZhuan', 'STZhuanHei', 'STKaiti', serif; /* 小篆字体 */
+            transform: rotate(-5deg);
+            box-shadow: 0 3px 6px rgba(204, 34, 34, 0.4);
+            display: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0z' fill='none'/%3E%3Cpath d='M1 1l8 8m0-8l-8 8' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+            z-index: 10; /* 确保印章在图片上方 */
+        }
+        .seal-element::before {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            right: 4px;
+            bottom: 4px;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        /* 统一按钮样式：全程褐色底+白色字体+中国风纹理 */
+        .file-upload-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        /* 修复核心：确保默认状态就显示褐色底和白色字体 */
+        .file-upload-btn, .upload-btn, .seal-btn, .save-btn {
+            display: inline-block;
+            padding: 14px 36px;
+            font-size: 18px;
+            background: linear-gradient(135deg, #8B4513, #5c4033) !important; /* 强制褐色底 */
+            color: #ffffff !important; /* 强制白色字体 */
+            border: 2px solid #d9c8b8;
+            border-radius: 8px;
+            cursor: pointer;
+            letter-spacing: 4px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(92, 64, 51, 0.2);
+            transition: all 0.3s ease;
+            margin: 0 8px;
+            font-family: "STKaiti", "SimHei", serif;
+            background-image: url("data:image/svg+xml,%3Csvg width='10' height='10' viewBox='0 0 10 10' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h10v10H0z' fill='none'/%3E%3Cpath d='M2 2l1 1m0 0l1 1m-1-1l-1 1m1 0l1-1m-1 1l-1-1m8 8l1-1m0 0l1-1m-1 1l-1-1m1 0l1 1m-1-1l-1 1' stroke='%23ffffff' stroke-width='0.5' stroke-opacity='0.1'/%3E%3C/svg%3E");
+            /* 新增：确保按钮文字不被继承样式覆盖 */
+            line-height: 1.2;
+            text-decoration: none;
+            outline: none;
+        }
+        /* 按钮图标前缀 - 白色 */
+        .file-upload-btn::before {
+            content: "📜";
+            margin-right: 10px;
+            font-size: 20px;
+            color: #ffffff !important;
+        }
+        .seal-btn::before {
+            content: "🖋️";
+            margin-right: 8px;
+            font-size: 18px;
+            color: #ffffff !important;
+        }
+        .save-btn::before {
+            content: "💾";
+            margin-right: 8px;
+            font-size: 18px;
+            color: #ffffff !important;
+        }
+        .upload-btn::before {
+            content: "🎨";
+            margin-right: 10px;
+            font-size: 20px;
+            color: #ffffff !important;
+        }
+        /* 按钮高光动画 */
+        .file-upload-btn::after, .upload-btn::after, .seal-btn::after, .save-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        /* 按钮hover效果 - 微旋转+浮雕感 */
+        .file-upload-btn:hover::after, .upload-btn:hover::after, .seal-btn:hover::after, .save-btn:hover::after {
+            left: 100%;
+        }
+        .file-upload-btn:hover, .upload-btn:hover, .seal-btn:hover, .save-btn:hover {
+            background: linear-gradient(135deg, #A0522D, #6b4b39) !important; /* hover仅加深褐色，不换色 */
+            border-color: #e6d7c8;
+            transform: translateY(-3px) rotate(1deg);
+            box-shadow: 0 8px 16px rgba(92, 64, 51, 0.3);
+            color: #ffffff !important;
+        }
+        /* 按钮点击效果 */
+        .file-upload-btn:active, .upload-btn:active, .seal-btn:active, .save-btn:active {
+            transform: translateY(-1px) rotate(0deg);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        /* 禁用状态的按钮也保持样式 */
+        .file-upload-btn:disabled, .upload-btn:disabled, .seal-btn:disabled, .save-btn:disabled {
+            background: linear-gradient(135deg, #9c7a63, #7a6050) !important;
+            color: #ffffff !important;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        #imageUpload {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .loading {
+            color: #5c4033;
+            display: none;
+            margin-top: 20px;
+            font-size: 16px;
+            letter-spacing: 2px;
+            font-family: "STKaiti", serif;
+        }
+
+        /* 版权信息样式 */
+        .copyright {
+            text-align: center;
+            padding: 30px 20px;
+            color: #8a7360;
+            font-size: 16px;
+            letter-spacing: 2px;
+            border-top: 1px solid rgba(184, 168, 143, 0.3);
+            margin-top: 60px;
+            background-color: rgba(245, 242, 233, 0.5);
+            font-family: "STKaiti", serif;
+        }
+        .copyright span {
+            display: inline-block;
+            margin: 0 5px;
+            font-weight: 500;
+            color: #5c4033;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .main-title {
+                font-size: 32px;
+                letter-spacing: 8px;
+                margin: 30px 0 15px;
+            }
+            .carousel-container {
+                max-width: 90%;
+                border-width: 8px;
+            }
+            .carousel-item {
+                height: 250px;
+            }
+            .carousel-caption {
+                font-size: 16px;
+                padding: 20px 15px;
+            }
+            .carousel-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 22px;
+            }
+            .container {
+                gap: 20px;
+            }
+            .image-frame {
+                height: 250px;
+            }
+            .file-upload-btn, .upload-btn, .seal-btn, .save-btn {
+                padding: 12px 28px;
+                font-size: 16px;
+                letter-spacing: 2px;
+            }
+            .image-box h3 {
+                font-size: 18px;
+            }
+            .music-control {
+                width: 45px;
+                height: 45px;
+            }
+            .copyright {
+                font-size: 14px;
+                padding: 20px 15px;
+            }
+            .seal-preview {
+                width: 90px;
+                height: 90px;
+                font-size: 18px;
+            }
+            #sealName {
+                width: 200px;
+            }
+            .seal-element {
+                width: 70px;
+                height: 70px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 音乐控制按钮 -->
+    <div class="music-control" id="musicBtn">
+        <span class="music-icon" id="musicIcon">🎵</span>
+    </div>
+
+    <!-- 背景音乐元素（隐藏） -->
+    <audio id="backgroundMusic" loop>
+        <!-- 替换为你的背景音乐URL，支持mp3格式 -->
+        <source src="static/music/月下散落出世 - 明月松间照.mp3" type="audio/mpeg">
+        您的浏览器不支持音频播放
+    </audio>
+
+    <h1 class="main-title">水墨丹青 · 意境转换</h1>
+
+    <!-- 水墨风格轮播图 -->
+    <div class="carousel-container">
+        <div class="carousel" id="carousel">
+            <div class="carousel-item">
+                <img src="static/pic/1.jpeg" alt="水墨山水1">
+                <div class="carousel-caption">空山新雨后，天气晚来秋</div>
+            </div>
+            <div class="carousel-item">
+                <img src="static/pic/2.jpeg" alt="水墨山水2">
+                <div class="carousel-caption">江流天地外，山色有无中</div>
+            </div>
+            <div class="carousel-item">
+                <img src="static/pic/3.jpeg" alt="水墨山水3">
+                <div class="carousel-caption">明月松间照，清泉石上流</div>
+            </div>
+            <div class="carousel-item">
+                <img src="static/pic/4.jpeg" alt="水墨山水4">
+                <div class="carousel-caption">行到水穷处，坐看云起时</div>
+            </div>
+        </div>
+
+        <!-- 轮播控制按钮 -->
+        <button class="carousel-btn prev-btn" id="prevBtn">❮</button>
+        <button class="carousel-btn next-btn" id="nextBtn">❯</button>
+
+        <!-- 轮播指示器 -->
+        <div class="carousel-indicators" id="indicators">
+            <div class="indicator active" data-index="0"></div>
+            <div class="indicator" data-index="1"></div>
+            <div class="indicator" data-index="2"></div>
+            <div class="indicator" data-index="3"></div>
+        </div>
+    </div>
+
+    <!-- 图片转换功能区 -->
+    <div class="upload-section">
+        <div class="file-upload-wrapper">
+            <button class="file-upload-btn">选择水墨素材</button>
+            <input type="file" id="imageUpload" accept="image/jpg, image/png" onchange="previewImage()">
+        </div>
+        <button class="upload-btn" onclick="convertImage()">生成水墨图</button>
+        <div class="loading" id="loading">正在生成水墨图，请稍候...</div>
+    </div>
+
+    <!-- 核心：先显示图像双框 -->
+    <div class="container">
+        <div id="originalContainer" class="image-box">
+            <h3>上传的原图</h3>
+            <div class="image-frame">
+                <div class="image-placeholder" id="originalPlaceholder">
+                    请选择图片文件<br>
+                    支持 JPG / PNG 格式
+                </div>
+                <img id="originalImage" src="" alt="原图" style="display: none;">
+            </div>
+        </div>
+        <div id="resultContainer" class="image-box">
+            <h3>生成的水墨图</h3>
+            <div class="image-frame" id="resultFrame">
+                <div class="image-placeholder" id="resultPlaceholder">
+                    点击"生成水墨图"<br>
+                    等待艺术创作完成
+                </div>
+                <img id="resultImage" src="" alt="水墨图" style="display: none;">
+                <!-- 印章元素 - 绝对定位，不影响图片布局 -->
+                <div class="seal-element" id="sealElement"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 姓名章功能区 - 调整到双框下方 -->
+    <div class="seal-section">
+        <h3 class="seal-title">专属姓名章</h3>
+        <div class="seal-input-group">
+            <input type="text" id="sealName" placeholder="请输入您的姓名（2-4字）" maxlength="4">
+            <button class="seal-btn" onclick="generateSeal()">生成印章</button>
+        </div>
+        <!-- 印章预览 -->
+        <div class="seal-preview" id="sealPreview">暂无</div>
+        <div class="seal-btns">
+            <button class="seal-btn" onclick="addSeal()" disabled id="addSealBtn">盖 章</button>
+            <button class="save-btn" onclick="saveImage()" disabled id="saveImageBtn">保存图片</button>
+        </div>
+    </div>
+
+    <!-- 版权信息 -->
+    <div class="copyright">
+        © 2026 版权所有 <span>数媒232班 李路婷</span> 保留所有权利
+    </div>
+
+    <!-- 用于合成图片的隐藏Canvas -->
+    <canvas id="canvas" style="display: none;"></canvas>
+
+    <script>
+        // 轮播图功能
+        document.addEventListener('DOMContentLoaded', function() {
+            const carousel = document.getElementById('carousel');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const indicators = document.getElementById('indicators');
+            const indicatorItems = document.querySelectorAll('.indicator');
+            const totalSlides = document.querySelectorAll('.carousel-item').length;
+            let currentIndex = 0;
+
+            function goToSlide(index) {
+                if (index < 0) index = totalSlides - 1;
+                if (index >= totalSlides) index = 0;
+                carousel.style.transform = `translateX(-${index * 100}%)`;
+                indicatorItems.forEach((item, i) => {
+                    i === index ? item.classList.add('active') : item.classList.remove('active');
+                });
+                currentIndex = index;
+            }
+
+            function nextSlide() { goToSlide(currentIndex + 1); }
+            function prevSlide() { goToSlide(currentIndex - 1); }
+
+            prevBtn.addEventListener('click', prevSlide);
+            nextBtn.addEventListener('click', nextSlide);
+            indicatorItems.forEach(item => {
+                item.addEventListener('click', () => goToSlide(parseInt(item.dataset.index)));
+            });
+
+            let autoplay = setInterval(nextSlide, 5000);
+            document.querySelector('.carousel-container').addEventListener('mouseenter', () => clearInterval(autoplay));
+            document.querySelector('.carousel-container').addEventListener('mouseleave', () => autoplay = setInterval(nextSlide, 5000));
+        });
+
+        // 预览选择的图片（即时显示）
+        function previewImage() {
+            const fileInput = document.getElementById('imageUpload');
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const originalImage = document.getElementById('originalImage');
+                const originalPlaceholder = document.getElementById('originalPlaceholder');
+
+                originalImage.src = e.target.result;
+                originalImage.style.display = 'block';
+                originalPlaceholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 接口请求逻辑（完全保留你最初的原生逻辑，未做任何修改）
+        function convertImage() {
+            const fileInput = document.getElementById('imageUpload');
+            const file = fileInput.files[0];
+            if (!file) {
+                alert('请先选择图片！');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+
+            fetch('/convert/', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.json())
+              .then(data => {
+                  loading.style.display = 'none';
+                  if (data.success) {
+                      document.getElementById('originalImage').src = data.original;
+                      document.getElementById('resultImage').src = data.result;
+                      document.getElementById('originalImage').style.display = 'block';
+                      document.getElementById('resultImage').style.display = 'block';
+                      // 隐藏占位提示
+                      document.getElementById('originalPlaceholder').style.display = 'none';
+                      document.getElementById('resultPlaceholder').style.display = 'none';
+                      // 启用保存按钮
+                      document.getElementById('saveImageBtn').disabled = false;
+                  } else {
+                      alert('生成失败：' + data.error);
+                  }
+              }).catch(error => {
+                  loading.style.display = 'none';
+                  alert('请求出错：' + error.message);
+              });
+        }
+
+        // 背景音乐控制功能
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        let isMusicPlaying = false;
+
+        musicBtn.addEventListener('click', function() {
+            if (isMusicPlaying) {
+                backgroundMusic.pause();
+                musicIcon.textContent = '🎵';
+            } else {
+                backgroundMusic.play().catch(error => {
+                    alert('播放失败，请检查音乐文件URL是否正确，或浏览器是否允许音频播放');
+                    console.error('音乐播放错误：', error);
+                });
+                musicIcon.textContent = '🔇';
+            }
+            isMusicPlaying = !isMusicPlaying;
+        });
+
+        // 姓名章功能
+        let sealText = "";
+
+        // 生成印章预览（小篆字体）
+        function generateSeal() {
+            const nameInput = document.getElementById('sealName');
+            const sealPreview = document.getElementById('sealPreview');
+            const addSealBtn = document.getElementById('addSealBtn');
+
+            sealText = nameInput.value.trim();
+
+            if (!sealText || sealText.length < 2 || sealText.length > 4) {
+                alert('请输入2-4个字的姓名！');
+                sealPreview.textContent = "暂无";
+                addSealBtn.disabled = true;
+                return;
+            }
+
+            // 设置印章预览文字（小篆字体）
+            sealPreview.textContent = sealText;
+            // 启用盖章按钮
+            addSealBtn.disabled = false;
+
+            // 更新印章元素文字
+            document.getElementById('sealElement').textContent = sealText;
+        }
+
+        // 盖章功能 - 修复偏移
+        function addSeal() {
+            const resultImage = document.getElementById('resultImage');
+            const sealElement = document.getElementById('sealElement');
+
+            // 检查是否已生成水墨图
+            if (resultImage.style.display === 'none') {
+                alert('请先生成水墨图再盖章！');
+                return;
+            }
+
+            // 显示印章（绝对定位，不会影响图片布局）
+            sealElement.style.display = 'flex';
+
+            // 提示
+            alert('印章已加盖完成！');
+        }
+
+        // 保存带印章的图片（优化印章文字渲染为小篆，修复偏移）
+        function saveImage() {
+            const resultImage = document.getElementById('resultImage');
+            const sealElement = document.getElementById('sealElement');
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            // 检查是否有图片
+            if (resultImage.style.display === 'none') {
+                alert('请先生成水墨图！');
+                return;
+            }
+
+            // 设置canvas尺寸与图片容器一致（修复偏移）
+            const resultFrame = document.getElementById('resultFrame');
+            const rect = resultFrame.getBoundingClientRect();
+
+            // 清除canvas之前的内容
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+
+            // 绘制背景图片（精准定位）
+            ctx.drawImage(resultImage, 0, 0, rect.width, rect.height);
+
+            // 如果有印章，绘制印章
+            if (sealElement.style.display === 'flex') {
+                // 获取印章位置和样式（相对canvas的坐标）
+                const sealRect = sealElement.getBoundingClientRect();
+                const sealX = sealRect.left - rect.left;
+                const sealY = sealRect.top - rect.top;
+                const sealWidth = sealRect.width;
+                const sealHeight = sealRect.height;
+
+                // 绘制印章背景（红色）
+                ctx.fillStyle = 'rgba(204, 34, 34, 0.95)';
+                ctx.fillRect(sealX, sealY, sealWidth, sealHeight);
+
+                // 绘制印章内虚线边框
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.setLineDash([3, 2]);
+                ctx.lineWidth = 1;
+                ctx.strokeRect(sealX + 4, sealY + 4, sealWidth - 8, sealHeight - 8);
+                ctx.setLineDash([]);
+
+                // 绘制印章外实线边框
+                ctx.strokeStyle = '#cc2222';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(sealX, sealY, sealWidth, sealHeight);
+
+                // 绘制印章文字（小篆字体，支持自动换行）
+                ctx.fillStyle = 'white';
+                const fontSize = 25; // 字体大小可根据印章尺寸微调
+                ctx.font = `${fontSize}px XiaoZhuan, STZhuanHei, STKaiti, serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                // 核心：自动换行函数（适配2-4字姓名，文字不溢出印章）
+                function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+                    // 如果文字为空或长度<=2，直接绘制（2字以内不会溢出）
+                    if (!text || text.length <= 2) {
+                        ctx.fillText(text, x, y);
+                        return;
+                    }
+
+                    // 拆分文字：3字拆分为1+2行，4字拆分为2+2行（符合印章篆刻习惯）
+                    let lines = [];
+                    if (text.length === 3) {
+                        lines = [text.substring(0, 1), text.substring(1)]; // 3字：第一行1字，第二行2字
+                    } else if (text.length === 4) {
+                        lines = [text.substring(0, 2), text.substring(2)]; // 4字：均分2行
+                    } else {
+                        lines = [text]; // 特殊情况（1字）直接显示
+                    }
+
+                    // 计算总行高，让文字整体居中
+                    const totalLineHeight = (lines.length - 1) * lineHeight;
+                    let currentY = y - totalLineHeight / 2; // 第一行的起始Y坐标
+
+                    // 逐行绘制文字
+                    lines.forEach(line => {
+                        ctx.fillText(line, x, currentY);
+                        currentY += lineHeight; // 下移绘制下一行
+                    });
+                }
+
+                // 调用换行函数绘制文字（行间距设为字号的1.2倍，视觉更协调）
+                drawWrappedText(
+                    ctx,
+                    sealText,
+                    sealX + sealWidth/2,  // 印章中心X
+                    sealY + sealHeight/2, // 印章中心Y
+                    sealWidth,            // 印章最大宽度
+                    fontSize * 1.2        // 行间距（30px字号对应36px行高）
+                );
+            }
+            // 生成下载链接
+            const link = document.createElement('a');
+            link.download = `水墨图_${sealText || '无章'}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+
+            // 释放内存
+            URL.revokeObjectURL(link.href);
+        }
+    </script>
+</body>
+</html>
